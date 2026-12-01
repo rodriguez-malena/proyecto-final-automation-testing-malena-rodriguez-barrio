@@ -1,0 +1,27 @@
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+
+from selenium.webdriver.support import expected_conditions as EC
+
+class CartPage:
+
+    _NOMBRE_PRODUCTO = (By.CSS_SELECTOR, '[data-test="inventory-item-name"]')
+    _PRODUCTOS = (By.CSS_SELECTOR, '[data-test="inventory-item"]')
+    _BOTON_CHECKOUT = (By.ID, "checkout")
+
+    def __init__(self, driver):
+        self.driver = driver 
+        self.wait = WebDriverWait(driver, 10)
+
+    def obtener_nombres_productos(self):
+        elementos = self.wait.until(EC.visibility_of_all_elements_located(self._NOMBRE_PRODUCTO))
+        return [elemento.text for elemento in elementos]
+
+
+    def obtener_cantidad_productos(self):
+        return len(self.driver.find_elements(*self._PRODUCTOS))
+
+
+    def ir_al_checkout(self):
+        self.wait.until(EC.element_to_be_clickable(self._BOTON_CHECKOUT)).click()
+
