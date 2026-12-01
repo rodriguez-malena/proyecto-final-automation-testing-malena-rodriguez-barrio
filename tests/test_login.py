@@ -4,9 +4,7 @@ from pages.login_page import LoginPage
 from utils.reader import leer_usuarios_csv
 
 
-@pytest.mark.parametrize(
-    "data",
-    leer_usuarios_csv(),
+@pytest.mark.parametrize("data", leer_usuarios_csv(),
     ids=["login_valido", "usuario_bloqueado", "clave_incorrecta", "sin_usuario", "sin_clave"],
 )
 def test_login(driver, data):

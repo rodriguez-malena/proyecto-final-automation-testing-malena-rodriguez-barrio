@@ -12,7 +12,8 @@ class InventoryPage:
     _BOTON_AGREGAR = (By.CSS_SELECTOR, "[data-test^='add-to-cart']")
     _LINK_CARRITO = (By.CSS_SELECTOR,"[data-test='shopping-cart-link']")
     _CONTADOR_CARRITO = (By.CSS_SELECTOR, "[data-test='shopping-cart-badge']")
-
+    _PRECIO_PRODUCTO = (By.CSS_SELECTOR, "[data-test='inventory-item-price']")
+    _NOMBRE_PRODUCTO = (By.CSS_SELECTOR, "[data-test='inventory-item-name']")
 
     def __init__(self, driver):
         self.driver = driver 
@@ -29,6 +30,21 @@ class InventoryPage:
         """Obtiene la cantidad de productos visibles en la página"""
         return len(self.obtener_productos())
 
+    def obtener_precio_producto(self, nombre):
+        """Devuelve el precio (como número) del producto con ese nombre, o None si no está."""
+        productos = self.obtener_productos()
+        for producto in productos:
+            nombre_producto = producto.find_element(*self._NOMBRE_PRODUCTO).text
+
+            if nombre_producto == nombre :
+                precio = producto.find_element(*self._PRECIO_PRODUCTO).text
+                return float(precio.replace("$", ""))
+
+        return None
+
+        
+
+        
     def agregar_primer_producto(self):
         self.driver.find_elements(*self._BOTON_AGREGAR)[0].click()
 
