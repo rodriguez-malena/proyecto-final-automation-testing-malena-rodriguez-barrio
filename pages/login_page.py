@@ -2,7 +2,7 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 
 from selenium.webdriver.support import expected_conditions as EC
-
+from utils.logger import logger
 
 class LoginPage:
     URL = "https://www.saucedemo.com/"
@@ -17,6 +17,8 @@ class LoginPage:
         self.wait = WebDriverWait(driver, 10)
 
     def abrir(self): 
+        """Abre la página de login de saucedemo."""
+        logger.info(f"Abriendo {self.URL}")
         self.driver.get(self.URL)
         return self 
     
@@ -31,9 +33,12 @@ class LoginPage:
 
     def obtener_mensaje_error(self):
         texto_error = self.wait.until(EC.visibility_of_element_located(self._MENSAJE_ERROR)).text
+        logger.info(f"Mensaje de error en login: '{texto_error}'")
         return texto_error
 
     def ingresar(self, usuario, clave):
+        """Completa usuario y clave y hace clic en Login."""
+        logger.info(f"Login con usuario: '{usuario}'")
         self.ingresar_usuario(usuario)
         self.ingresar_clave(clave)
         self.hacer_clic_login()

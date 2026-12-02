@@ -6,23 +6,31 @@ from pages.inventory_page import InventoryPage
 import base64
 import pathlib
 from datetime import datetime
+from utils.logger import logger
 
 @pytest.fixture
 def driver():
     options = webdriver.ChromeOptions()
-    # Incógnito evita el aviso de "contraseña filtrada" de Chrome, que roba el foco y corta lo que se escribe
-    options.add_argument("--incognito")
+    
     driver = webdriver.Chrome(options=options)
-    driver.implicitly_wait(4)   
+    driver.implicitly_wait(4)
+    logger.info("Navegador abierto")
 
     yield driver
 
     driver.quit()
+    logger.info("Navegador cerrado")
 
 @pytest.fixture
 def inventario(driver):
     LoginPage(driver).abrir().ingresar("standard_user", "secret_sauce")
     return InventoryPage(driver)
+
+@pytest.fixture(autouse=True)
+def registrar_test(request):
+    logger.info(f"===== INICIO {request.node.name} =====")
+    yield
+
 
 def pytest_html_report_title(report):
     report.title = "Proyecto Final - Automation Testing"
@@ -36,6 +44,12 @@ def pytest_runtest_makereport(item, call):
     outcome = yield
     report = outcome.get_result()
 
+    if report.when == "call":
+        if report.passed:
+            logger.info(f"RESULTADO {item.name}: PASSED")
+        elif report.failed:
+            logger.error(f"RESULTADO {item.name}: FAILED - {call.excinfo.value}")
+
     if report.when == "call" and report.failed:
         driver = item.funcargs.get("driver")
         if driver is None:
@@ -45,6 +59,7 @@ def pytest_runtest_makereport(item, call):
         fecha_hora = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
         archivo = CARPETA_CAPTURAS / f"{item.name}_{fecha_hora}.png"
         driver.save_screenshot(str(archivo))
+        logger.info(f"Captura guardada en {archivo}")
 
         imagen = base64.b64encode(archivo.read_bytes()).decode("utf-8")
         extras = getattr(report, "extras", [])

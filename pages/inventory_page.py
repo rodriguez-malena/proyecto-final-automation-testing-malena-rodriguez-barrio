@@ -4,6 +4,7 @@ from selenium.webdriver.support.ui import WebDriverWait
 
 from selenium.webdriver.support import expected_conditions as EC
 from pages.cart_page import CartPage
+from utils.logger import logger
 
 class InventoryPage:
 
@@ -21,6 +22,7 @@ class InventoryPage:
 
     def obtener_titulo(self):
         titulo = self.wait.until(EC.visibility_of_element_located(self._TITULO)).text
+        logger.info(f"Título de la página: '{titulo}'")
         return titulo
 
     def obtener_productos(self):
@@ -28,7 +30,9 @@ class InventoryPage:
 
     def obtener_cantidad_productos(self):
         """Obtiene la cantidad de productos visibles en la página"""
-        return len(self.obtener_productos())
+        cantidad = len(self.obtener_productos())
+        logger.info(f"Productos en el inventario: {cantidad}")
+        return cantidad
 
     def obtener_precio_producto(self, nombre):
         """Devuelve el precio (como número) del producto con ese nombre, o None si no está."""
@@ -37,12 +41,16 @@ class InventoryPage:
             nombre_producto = producto.find_element(*self._NOMBRE_PRODUCTO).text
 
             if nombre_producto == nombre:
-                precio = producto.find_element(*self._PRECIO_PRODUCTO).text
-                return float(precio.replace("$", ""))
+                precio = float(producto.find_element(*self._PRECIO_PRODUCTO).text.replace("$", ""))
+                logger.info(f"Precio de '{nombre}': {precio}")
+                return precio
+
+        logger.warning(f"Producto '{nombre}' no encontrado en el inventario, se devuelve None")
         return None
 
         
     def agregar_primer_producto(self):
+        logger.info("Agregando el primer producto al carrito")
         self.driver.find_elements(*self._BOTON_AGREGAR)[0].click()
 
     def agregar_producto(self, nombre):
@@ -52,14 +60,17 @@ class InventoryPage:
             nombre_producto = producto.find_element(*self._NOMBRE_PRODUCTO).text
         
             if nombre_producto == nombre :
+                logger.info(f"Agregando producto: '{nombre}'")
                 producto.find_element(*self._BOTON_AGREGAR).click()
                 return
-            
+
+        logger.error(f"No se encontró el producto: {nombre}")
         raise ValueError(f"No se encontró el producto: {nombre}")
 
 
     def ir_al_carrito(self):
         """Hace clic en el ícono del carrito y devuelve la página del carrito."""
+        logger.info("Yendo al carrito")
         self.wait.until(EC.element_to_be_clickable(self._LINK_CARRITO)).click()
         return CartPage(self.driver)
 
@@ -69,8 +80,11 @@ class InventoryPage:
         badges = self.driver.find_elements(*self._CONTADOR_CARRITO) 
 
         if len(badges) == 0:
+            logger.info("Contador del carrito: 0 (vacío)")
             return 0
 
-        return int(badges[0].text)
+        cantidad = int(badges[0].text)
+        logger.info(f"Contador del carrito: {cantidad}")
+        return cantidad
 
     
