@@ -65,3 +65,9 @@ def pytest_runtest_makereport(item, call):
         extras = getattr(report, "extras", [])
         extras.append(pytest_html.extras.png(imagen, name="Captura"))
         report.extras = extras
+
+
+@pytest.fixture
+def api_url():
+    """URL base de la API pública JSONPlaceholder."""
+    return "https://jsonplaceholder.typicode.com"
