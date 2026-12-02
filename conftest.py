@@ -6,7 +6,10 @@ from pages.inventory_page import InventoryPage
 
 @pytest.fixture
 def driver():
-    driver = webdriver.Chrome()  
+    options = webdriver.ChromeOptions()
+    # Incógnito evita el aviso de "contraseña filtrada" de Chrome, que roba el foco y corta lo que se escribe
+    options.add_argument("--incognito")
+    driver = webdriver.Chrome(options=options)
     driver.implicitly_wait(4)   
 
     yield driver

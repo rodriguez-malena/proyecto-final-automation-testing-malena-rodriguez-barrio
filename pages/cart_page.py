@@ -23,5 +23,8 @@ class CartPage:
 
 
     def ir_al_checkout(self):
+        """Hace clic en Checkout y devuelve la página de checkout."""
         self.wait.until(EC.element_to_be_clickable(self._BOTON_CHECKOUT)).click()
+        from pages.checkout_page import CheckoutPage
+        return CheckoutPage(self.driver)
 

@@ -36,17 +36,27 @@ class InventoryPage:
         for producto in productos:
             nombre_producto = producto.find_element(*self._NOMBRE_PRODUCTO).text
 
-            if nombre_producto == nombre :
+            if nombre_producto == nombre:
                 precio = producto.find_element(*self._PRECIO_PRODUCTO).text
                 return float(precio.replace("$", ""))
-
         return None
-
-        
 
         
     def agregar_primer_producto(self):
         self.driver.find_elements(*self._BOTON_AGREGAR)[0].click()
+
+    def agregar_producto(self, nombre):
+        """Agrega al carrito el producto con ese nombre. Si no existe, lanza ValueError."""
+        productos = self.obtener_productos()
+        for producto in productos:
+            nombre_producto = producto.find_element(*self._NOMBRE_PRODUCTO).text
+        
+            if nombre_producto == nombre :
+                producto.find_element(*self._BOTON_AGREGAR).click()
+                return
+            
+        raise ValueError(f"No se encontró el producto: {nombre}")
+
 
     def ir_al_carrito(self):
         """Hace clic en el ícono del carrito y devuelve la página del carrito."""

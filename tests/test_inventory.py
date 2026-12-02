@@ -1,5 +1,4 @@
 import pytest
-
 from utils.reader import leer_productos_json
 
 
@@ -22,8 +21,12 @@ def test_contador_carrito(inventario):
 
     assert inventario.obtener_contador_carrito() == 1
 
-
 @pytest.mark.parametrize("producto", leer_productos_json(), ids=lambda p: p["nombre"])
 def test_producto_en_inventario(inventario, producto):
     """Cada producto de data/products.json aparece en el inventario con su precio."""
     assert inventario.obtener_precio_producto(producto["nombre"]) == producto["precio"]
+
+def test_ir_al_carrito(inventario, driver):
+    """El ícono del carrito lleva a la página del carrito."""
+    inventario.ir_al_carrito()
+    assert driver.current_url == "https://www.saucedemo.com/cart.html"
