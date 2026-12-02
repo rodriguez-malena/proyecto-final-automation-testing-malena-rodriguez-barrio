@@ -27,13 +27,13 @@ class CheckoutPage:
         return self
 
     def continuar(self):
-        """Hace clic en Continue para pasar al resumen de la compra."""
+        """Hace clic en 'Continue' para pasar al resumen de la compra."""
         logger.info("Continuando al resumen de compra")
         self.wait.until(EC.element_to_be_clickable(self._BOTON_CONTINUAR)).click()
         return self
 
     def finalizar(self):
-        """Hace clic en Finish para confirmar la compra."""
+        """Hace clic en 'Finish' para confirmar la compra."""
         logger.info("Finalizando la compra")
         self.wait.until(EC.element_to_be_clickable(self._BOTON_FINALIZAR)).click()
         return self
